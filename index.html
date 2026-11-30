@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Latihan Soal UPA</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Latihan Soal UPA">
+        <span class="brand-mark">U</span>
+        <span>Ruang Latihan</span>
+      </a>
+      <span class="header-caption">Try Out UPA PERADI</span>
+    </header>
+
+    <main class="page-shell">
+      <section id="loading-screen" class="message-card" aria-live="polite">
+        <p class="eyebrow">RUANG LATIHAN</p>
+        <h1>Memuat bank soal...</h1>
+      </section>
+
+      <section id="error-screen" class="message-card" hidden>
+        <p class="eyebrow">BANK SOAL</p>
+        <h1>Soal belum bisa dimuat</h1>
+        <p id="error-message" class="muted"></p>
+        <p class="muted">Pastikan <code>questions.json</code> tersedia bersama file website ini.</p>
+      </section>
+
+      <section id="home-screen" class="home-screen" hidden>
+        <div class="hero-copy">
+          <p class="eyebrow">TRY OUT UPA PERADI 2026</p>
+          <h1>Latihan dengan ritmemu sendiri.</h1>
+          <p class="hero-description">Kerjakan soal pilihan ganda, pantau waktu, dan lanjutkan kapan saja dari browser yang sama.</p>
+          <div class="home-actions">
+            <button id="start-button" class="button button-primary" type="button">Mulai latihan</button>
+            <button id="restart-button" class="button button-secondary" type="button" hidden>Mulai dari awal</button>
+          </div>
+        </div>
+        <div class="overview-card">
+          <div class="overview-icon" aria-hidden="true">✦</div>
+          <p class="eyebrow">BANK SOAL</p>
+          <p class="question-total"><span id="question-total">0</span><span>soal</span></p>
+          <p class="muted">Pilihan ganda • timer berjalan • progres tersimpan otomatis</p>
+        </div>
+        <div class="privacy-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <p>Jawaban dan waktu tersimpan hanya di browser ini; progres tidak tersinkron ke perangkat lain. Penilaian memakai kunci jawaban yang disediakan. Jika repositori GitHub bersifat publik, soal dan kunci jawaban juga dapat diakses publik.</p>
+        </div>
+      </section>
+
+      <section id="quiz-screen" class="quiz-screen" hidden>
+        <div class="quiz-heading">
+          <div>
+            <p class="eyebrow">TRY OUT UPA PERADI 2026</p>
+            <h1>Latihan soal</h1>
+          </div>
+          <div class="timer-card" aria-label="Waktu pengerjaan">
+            <span class="timer-icon" aria-hidden="true">◷</span>
+            <span class="timer-label">WAKTU</span>
+            <time id="timer" class="timer-value">00:00:00</time>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-copy">
+            <span id="progress-label">Soal 1 dari 120</span>
+            <span id="answered-label">0 dijawab</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Progres menjawab" aria-valuemin="0" aria-valuemax="100">
+            <span id="progress-fill"></span>
+          </div>
+        </div>
+
+        <div class="quiz-layout">
+          <section class="question-column" aria-label="Soal">
+            <article class="question-card">
+              <div class="question-card-top">
+                <span id="question-number" class="question-number">SOAL 1</span>
+                <span id="saved-indicator" class="saved-indicator">Tersimpan otomatis</span>
+              </div>
+              <h2 id="question-text"></h2>
+              <fieldset id="choices" class="choices">
+                <legend class="visually-hidden">Pilih satu jawaban</legend>
+              </fieldset>
+            </article>
+            <nav class="question-navigation" aria-label="Navigasi soal">
+              <button id="previous-button" class="button button-secondary" type="button">← Sebelumnya</button>
+              <button id="next-button" class="button button-primary" type="button">Berikutnya →</button>
+            </nav>
+          </section>
+
+          <aside class="question-sidebar">
+            <div class="sidebar-card">
+              <div class="sidebar-title-row">
+                <div>
+                  <h2>Navigasi soal</h2>
+                  <p class="muted">Pilih nomor untuk berpindah</p>
+                </div>
+                <span id="sidebar-progress" class="sidebar-progress">0/120</span>
+              </div>
+              <div id="question-grid" class="question-grid" aria-label="Daftar nomor soal"></div>
+              <div class="legend">
+                <span><i class="legend-dot legend-current"></i>Sedang dibuka</span>
+                <span><i class="legend-dot legend-answered"></i>Sudah dijawab</span>
+              </div>
+              <button id="finish-button" class="button button-finish" type="button">Selesai latihan</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="result-screen" class="result-screen" hidden>
+        <div class="result-card">
+          <div class="result-icon" aria-hidden="true">✓</div>
+          <p class="eyebrow">LATIHAN SELESAI</p>
+          <h1>Bagus, kamu sudah menyelesaikan sesi ini.</h1>
+          <p class="muted">Catatan waktu dan jawaban tersimpan di browser ini.</p>
+          <div class="result-stats">
+            <div><span class="stat-label">WAKTU</span><strong id="result-time">00:00:00</strong></div>
+            <div><span class="stat-label">BENAR</span><strong id="result-correct">0 dari 120</strong></div>
+            <div><span class="stat-label">NILAI</span><strong id="result-score">0%</strong></div>
+            <div><span class="stat-label">DIJAWAB</span><strong id="result-answered">0 dari 120</strong></div>
+            <div><span class="stat-label">KOSONG</span><strong id="result-unanswered">0 soal</strong></div>
+          </div>
+          <p class="result-disclaimer">Saat meninjau jawaban, pilihan yang benar dan jawabanmu akan ditandai.</p>
+          <div class="home-actions result-actions">
+            <button id="review-button" class="button button-secondary" type="button">Tinjau jawaban</button>
+            <button id="new-session-button" class="button button-primary" type="button">Mulai latihan baru</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
