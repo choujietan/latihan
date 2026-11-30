@@ -691,6 +691,50 @@ h2 {
   line-height: 1.6;
 }
 
+.motivation-toast {
+  position: fixed;
+  z-index: 5;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  width: min(340px, calc(100vw - 36px));
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px 13px 16px;
+  border: 1px solid #e2e7ef;
+  border-radius: 13px;
+  color: #536176;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 8px 26px rgba(30, 52, 89, 0.09);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.motivation-toast p {
+  margin: 0;
+}
+
+.dismiss-motivation {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  margin: -3px -4px 0 0;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  color: #8290a3;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dismiss-motivation:hover {
+  color: #394960;
+  background: #f0f3f8;
+}
+
 .result-actions {
   justify-content: center;
 }

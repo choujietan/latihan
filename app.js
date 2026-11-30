@@ -1,5 +1,14 @@
 const STORAGE_KEY = "ruang-latihan-upa-v1";
 const LETTERS = ["A", "B", "C", "D"];
+const MOTIVATION_INTERVAL_MS = 5 * 60 * 1000;
+const MOTIVATION_MESSAGES = [
+  "DesyKUU sayang, sudah sampai sini. Lanjut satu soal lagi dan tetap tenang",
+  "Istriku, tetap fokus. Usaha kecil yang konsisten juga berarti",
+  "Hasianku, tarik napas sebentar. bisa kok, lanjut pelan-pelan aja yaaa",
+  "Desyku sayang, pelan-pelan aja, yang penting terus maju",
+  "Istriku, percaya sama dirimu; kau sudah belajar banyak sayang, pasti bisa !!!",
+  "Hasianku, satu langkah kecil hari ini mendekatkanmu sama goals, SEMANGAT !!!",
+];
 
 const screens = {
   loading: document.querySelector("#loading-screen"),
@@ -15,7 +24,9 @@ const state = {
   currentQuestion: 0,
   startedAt: null,
   finishedAt: null,
+  motivationCount: 0,
   timerInterval: null,
+  motivationTimeout: null,
 };
 
 const elements = {
@@ -43,6 +54,9 @@ const elements = {
   resultScore: document.querySelector("#result-score"),
   resultAnswered: document.querySelector("#result-answered"),
   resultUnanswered: document.querySelector("#result-unanswered"),
+  motivationToast: document.querySelector("#motivation-toast"),
+  motivationMessage: document.querySelector("#motivation-message"),
+  dismissMotivation: document.querySelector("#dismiss-motivation"),
 };
 
 function showScreen(name) {
@@ -73,6 +87,7 @@ function saveState() {
       currentQuestion: state.currentQuestion,
       startedAt: state.startedAt,
       finishedAt: state.finishedAt,
+      motivationCount: state.motivationCount,
     }));
   } catch (error) {
     console.error("Progres tidak dapat disimpan di browser.", error);
@@ -103,6 +118,9 @@ function restoreState() {
     }
     if (Number.isFinite(saved.finishedAt) && saved.finishedAt >= state.startedAt) {
       state.finishedAt = saved.finishedAt;
+    }
+    if (Number.isInteger(saved.motivationCount) && saved.motivationCount >= 0) {
+      state.motivationCount = saved.motivationCount;
     }
   } catch (error) {
     console.error("Progres tersimpan tidak dapat dibaca.", error);
@@ -135,11 +153,39 @@ function updateTimer() {
   elements.timer.textContent = formatDuration(elapsedTime());
 }
 
+function hideMotivation() {
+  window.clearTimeout(state.motivationTimeout);
+  elements.motivationToast.hidden = true;
+}
+
+function showMotivation(messageIndex) {
+  const message = MOTIVATION_MESSAGES[messageIndex % MOTIVATION_MESSAGES.length];
+  elements.motivationMessage.textContent = message;
+  elements.motivationToast.hidden = false;
+  window.clearTimeout(state.motivationTimeout);
+  state.motivationTimeout = window.setTimeout(hideMotivation, 7000);
+}
+
+function checkMotivation() {
+  if (!state.startedAt || state.finishedAt || screens.quiz.hidden) return;
+
+  const dueCount = Math.floor(elapsedTime() / MOTIVATION_INTERVAL_MS);
+  if (dueCount <= state.motivationCount || document.visibilityState !== "visible") return;
+
+  state.motivationCount = dueCount;
+  saveState();
+  showMotivation(dueCount - 1);
+}
+
 function startTimer() {
   window.clearInterval(state.timerInterval);
   updateTimer();
+  checkMotivation();
   if (!state.finishedAt) {
-    state.timerInterval = window.setInterval(updateTimer, 1000);
+    state.timerInterval = window.setInterval(() => {
+      updateTimer();
+      checkMotivation();
+    }, 1000);
   }
 }
 
@@ -273,6 +319,7 @@ function finishSession() {
   }
 
   state.finishedAt = Date.now();
+  hideMotivation();
   saveState();
   renderResult();
 }
@@ -295,6 +342,8 @@ function resetSession() {
   state.currentQuestion = 0;
   state.startedAt = null;
   state.finishedAt = null;
+  state.motivationCount = 0;
+  hideMotivation();
   localStorage.removeItem(STORAGE_KEY);
   renderHome();
 }
@@ -334,5 +383,7 @@ elements.nextButton.addEventListener("click", () => goToQuestion(state.currentQu
 elements.finishButton.addEventListener("click", finishSession);
 elements.reviewButton.addEventListener("click", renderQuiz);
 elements.newSessionButton.addEventListener("click", resetSession);
+elements.dismissMotivation.addEventListener("click", hideMotivation);
+document.addEventListener("visibilitychange", checkMotivation);
 
 initialize();
