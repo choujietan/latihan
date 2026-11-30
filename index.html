@@ -98,14 +98,32 @@
               <div class="sidebar-title-row">
                 <div>
                   <h2>Navigasi soal</h2>
-                  <p class="muted">Pilih nomor untuk berpindah</p>
+                  <p id="navigator-hint" class="muted">Pilih nomor untuk berpindah</p>
                 </div>
                 <span id="sidebar-progress" class="sidebar-progress">0/120</span>
               </div>
+                <div id="review-filters" class="review-filters" hidden>
+                  <button id="review-all-button" class="filter-button is-active" type="button">Semua</button>
+                  <button id="review-wrong-filter" class="filter-button" type="button">Salah saja</button>
+                </div>
+                <div class="navigator-pager">
+                  <button id="navigator-page-previous" class="pager-button" type="button" aria-label="Halaman soal sebelumnya">←</button>
+                  <span id="navigator-page-label">Soal 1–60</span>
+                  <button id="navigator-page-next" class="pager-button" type="button" aria-label="Halaman soal berikutnya">→</button>
+                </div>
               <div id="question-grid" class="question-grid" aria-label="Daftar nomor soal"></div>
+                <div id="unanswered-panel" class="unanswered-panel" hidden>
+                  <div class="unanswered-heading">
+                    <span>Belum dijawab</span>
+                    <span id="unanswered-count" class="unanswered-count"></span>
+                </div>
+                  <div id="unanswered-list" class="unanswered-list"></div>
+                </div>
               <div class="legend">
                 <span><i class="legend-dot legend-current"></i>Sedang dibuka</span>
-                <span><i class="legend-dot legend-answered"></i>Sudah dijawab</span>
+                  <span id="legend-answered"><i class="legend-dot legend-answered"></i><span id="legend-answered-label">Sudah dijawab</span></span>
+                  <span id="legend-wrong" hidden><i class="legend-dot legend-wrong"></i>Salah</span>
+                  <span id="legend-unanswered"><i class="legend-dot legend-unanswered"></i><span id="legend-unanswered-label">Belum dijawab</span></span>
               </div>
               <button id="finish-button" class="button button-finish" type="button">Selesai latihan</button>
             </div>
@@ -124,11 +142,13 @@
             <div><span class="stat-label">BENAR</span><strong id="result-correct">0 dari 120</strong></div>
             <div><span class="stat-label">NILAI</span><strong id="result-score">0%</strong></div>
             <div><span class="stat-label">DIJAWAB</span><strong id="result-answered">0 dari 120</strong></div>
+            <div><span class="stat-label">SALAH</span><strong id="result-wrong">0 soal</strong></div>
             <div><span class="stat-label">KOSONG</span><strong id="result-unanswered">0 soal</strong></div>
           </div>
           <p class="result-disclaimer">Saat meninjau jawaban, pilihan yang benar dan jawabanmu akan ditandai.</p>
           <div class="home-actions result-actions">
             <button id="review-button" class="button button-secondary" type="button">Tinjau jawaban</button>
+            <button id="review-wrong-button" class="button button-secondary" type="button">Tinjau soal salah</button>
             <button id="new-session-button" class="button button-primary" type="button">Mulai latihan baru</button>
           </div>
         </div>
