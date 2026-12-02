@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f5f7fb">
     <title>Latihan Soal UPA</title>
     <link rel="stylesheet" href="./style.css">
+    <script src="./questions.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
@@ -27,7 +28,7 @@
         <p class="eyebrow">BANK SOAL</p>
         <h1>Soal belum bisa dimuat</h1>
         <p id="error-message" class="muted"></p>
-        <p class="muted">Pastikan <code>questions.json</code> tersedia bersama file website ini.</p>
+        <p class="muted">Pastikan <code>questions.js</code> tersedia bersama file website ini.</p>
       </section>
 
       <section id="home-screen" class="home-screen" hidden>
@@ -58,10 +59,16 @@
             <p class="eyebrow">TRY OUT UPA PERADI 2026</p>
             <h1>Latihan soal</h1>
           </div>
-          <div class="timer-card" aria-label="Waktu pengerjaan">
-            <span class="timer-icon" aria-hidden="true">◷</span>
-            <span class="timer-label">WAKTU</span>
-            <time id="timer" class="timer-value">00:00:00</time>
+          <div class="timer-column">
+            <div class="timer-card" aria-label="Waktu pengerjaan">
+              <span class="timer-icon" aria-hidden="true">◷</span>
+              <span class="timer-label">WAKTU</span>
+              <time id="timer" class="timer-value">00:00:00</time>
+            </div>
+            <aside id="motivation-toast" class="motivation-toast" role="status" aria-live="polite" hidden>
+              <p id="motivation-message"></p>
+              <button id="dismiss-motivation" class="dismiss-motivation" type="button" aria-label="Tutup pesan">×</button>
+            </aside>
           </div>
         </div>
 
@@ -154,10 +161,5 @@
         </div>
       </section>
     </main>
-
-    <aside id="motivation-toast" class="motivation-toast" role="status" aria-live="polite" hidden>
-      <p id="motivation-message"></p>
-      <button id="dismiss-motivation" class="dismiss-motivation" type="button" aria-label="Tutup pesan">×</button>
-    </aside>
   </body>
 </html>

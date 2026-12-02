@@ -294,12 +294,19 @@ h2 {
   font-size: 34px;
 }
 
+.timer-column {
+  display: flex;
+  flex: 0 0 180px;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .timer-card {
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
   column-gap: 9px;
-  min-width: 152px;
+  width: 100%;
   padding: 11px 15px;
   border: 1px solid #dfe6f2;
   border-radius: 14px;
@@ -843,34 +850,64 @@ h2 {
 }
 
 .motivation-toast {
-  position: fixed;
-  z-index: 5;
-  right: 18px;
-  bottom: 18px;
-  display: flex;
-  width: min(340px, calc(100vw - 36px));
-  align-items: flex-start;
-  gap: 12px;
-  padding: 13px 14px 13px 16px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 13px 32px 13px 14px;
   border: 1px solid #e2e7ef;
   border-radius: 13px;
   color: #536176;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--surface);
   box-shadow: 0 8px 26px rgba(30, 52, 89, 0.09);
   font-size: 12px;
   line-height: 1.55;
 }
 
 .motivation-toast p {
+  min-width: 0;
   margin: 0;
 }
 
+.motivation-toast p.is-entering {
+  animation: motivation-enter 800ms ease-out both;
+}
+
+.motivation-toast p.is-exiting {
+  animation: motivation-exit 800ms ease-in both;
+}
+
+@keyframes motivation-enter {
+  from {
+    transform: translateX(110%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes motivation-exit {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motivation-toast p.is-entering,
+  .motivation-toast p.is-exiting {
+    animation-duration: 1ms;
+  }
+}
+
 .dismiss-motivation {
+  position: absolute;
+  top: 8px;
+  right: 7px;
   display: grid;
   width: 22px;
   height: 22px;
-  flex: 0 0 22px;
-  margin: -3px -4px 0 0;
   place-items: center;
   border: 0;
   border-radius: 7px;
@@ -1014,5 +1051,20 @@ h2 {
 
   .result-stats {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .quiz-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  .timer-column {
+    width: 180px;
+    justify-self: end;
+    flex: none;
   }
 }

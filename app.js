@@ -2,6 +2,8 @@ const STORAGE_KEY = "ruang-latihan-upa-v1";
 const LETTERS = ["A", "B", "C", "D"];
 const NAVIGATOR_PAGE_SIZE = 60;
 const MOTIVATION_INTERVAL_MS = 5 * 60 * 1000;
+const MOTIVATION_HOLD_MS = 60 * 1000;
+const MOTIVATION_EXIT_MS = 800;
 const MOTIVATION_MESSAGES = [
   "DesyKUU sayang, sudah sampai sini. Lanjut satu soal lagi dan tetap tenang",
   "Istriku, tetap fokus. Usaha kecil yang konsisten juga berarti",
@@ -20,6 +22,7 @@ const screens = {
 };
 
 const state = {
+  questionBank: [],
   questions: [],
   answers: {},
   currentQuestion: 0,
@@ -98,15 +101,26 @@ function validQuestionBank(data) {
   );
 }
 
+function shuffleQuestions() {
+  const shuffled = [...state.questionBank];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       answers: state.answers,
+      questionOrder: state.questions.map((question) => question.id),
       currentQuestion: state.currentQuestion,
       navigatorPage: state.navigatorPage,
       startedAt: state.startedAt,
       finishedAt: state.finishedAt,
       motivationCount: state.motivationCount,
+      motivationInterval: MOTIVATION_INTERVAL_MS,
     }));
   } catch (error) {
     console.error("Progres tidak dapat disimpan di browser.", error);
@@ -120,9 +134,26 @@ function restoreState() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     if (!saved || typeof saved !== "object") return;
 
+    const questionsById = new Map(state.questionBank.map((question) => [question.id, question]));
+    let migratedQuestionOrder = false;
+    if (Array.isArray(saved.questionOrder)) {
+      const order = saved.questionOrder;
+      if (
+        order.length !== state.questionBank.length ||
+        new Set(order).size !== order.length ||
+        !order.every((questionId) => Number.isInteger(questionId) && questionsById.has(questionId))
+      ) {
+        throw new Error("Urutan soal tersimpan tidak cocok dengan bank soal.");
+      }
+      state.questions = order.map((questionId) => questionsById.get(questionId));
+    } else if (Number.isFinite(saved.startedAt) && saved.startedAt > 0) {
+      state.questions = shuffleQuestions();
+      migratedQuestionOrder = true;
+    }
+
     const answers = saved.answers && typeof saved.answers === "object" ? saved.answers : {};
     for (const [questionId, choice] of Object.entries(answers)) {
-      const question = state.questions[Number(questionId) - 1];
+      const question = questionsById.get(Number(questionId));
       if (question && Number.isInteger(choice) && choice >= 0 && choice < question.choices.length) {
         state.answers[questionId] = choice;
       }
@@ -130,7 +161,9 @@ function restoreState() {
 
     const currentQuestion = Number(saved.currentQuestion);
     if (Number.isInteger(currentQuestion) && currentQuestion >= 0 && currentQuestion < state.questions.length) {
-      state.currentQuestion = currentQuestion;
+      state.currentQuestion = migratedQuestionOrder
+        ? state.questions.findIndex((question) => question.id === state.questionBank[currentQuestion].id)
+        : currentQuestion;
     }
     if (Number.isInteger(saved.navigatorPage) && saved.navigatorPage >= 0) {
       state.navigatorPage = saved.navigatorPage;
@@ -141,7 +174,11 @@ function restoreState() {
     if (Number.isFinite(saved.finishedAt) && saved.finishedAt >= state.startedAt) {
       state.finishedAt = saved.finishedAt;
     }
-    if (Number.isInteger(saved.motivationCount) && saved.motivationCount >= 0) {
+    if (
+      saved.motivationInterval === MOTIVATION_INTERVAL_MS &&
+      Number.isInteger(saved.motivationCount) &&
+      saved.motivationCount >= 0
+    ) {
       state.motivationCount = saved.motivationCount;
     }
   } catch (error) {
@@ -192,19 +229,27 @@ function updateTimer() {
 
 function hideMotivation() {
   window.clearTimeout(state.motivationTimeout);
+  elements.motivationMessage.classList.remove("is-entering", "is-exiting");
   elements.motivationToast.hidden = true;
 }
 
 function showMotivation(messageIndex) {
   const message = MOTIVATION_MESSAGES[messageIndex % MOTIVATION_MESSAGES.length];
   elements.motivationMessage.textContent = message;
+  elements.motivationMessage.classList.remove("is-entering", "is-exiting");
   elements.motivationToast.hidden = false;
   window.clearTimeout(state.motivationTimeout);
-  state.motivationTimeout = window.setTimeout(hideMotivation, 7000);
+  void elements.motivationMessage.offsetWidth;
+  elements.motivationMessage.classList.add("is-entering");
+  state.motivationTimeout = window.setTimeout(() => {
+    elements.motivationMessage.classList.remove("is-entering");
+    elements.motivationMessage.classList.add("is-exiting");
+    state.motivationTimeout = window.setTimeout(hideMotivation, MOTIVATION_EXIT_MS);
+  }, MOTIVATION_HOLD_MS);
 }
 
 function checkMotivation() {
-  if (!state.startedAt || state.finishedAt || screens.quiz.hidden) return;
+  if (!state.startedAt || state.finishedAt || screens.quiz.hidden || !elements.motivationToast.hidden) return;
 
   const dueCount = Math.floor(elapsedTime() / MOTIVATION_INTERVAL_MS);
   if (dueCount <= state.motivationCount || document.visibilityState !== "visible") return;
@@ -243,7 +288,7 @@ function renderQuestion() {
   const question = state.questions[state.currentQuestion];
   if (!question) return;
 
-  elements.questionNumber.textContent = `SOAL ${question.id}`;
+  elements.questionNumber.textContent = `SOAL ${state.currentQuestion + 1}`;
   elements.questionText.textContent = question.question;
   elements.choices.replaceChildren();
 
@@ -351,13 +396,13 @@ function renderQuestionGrid() {
     const button = document.createElement("button");
     button.className = "question-number-button";
     button.type = "button";
-    button.textContent = String(question.id);
+    button.textContent = String(questionIndex + 1);
     button.dataset.questionIndex = String(questionIndex);
     const answer = state.answers[question.id];
     const status = !state.finishedAt
       ? answer === undefined ? "belum dijawab" : "sudah dijawab"
       : answer === undefined ? "kosong" : answer === question.correctAnswer ? "benar" : "salah";
-    button.setAttribute("aria-label", `Buka soal ${question.id}, ${status}`);
+    button.setAttribute("aria-label", `Buka soal ${questionIndex + 1}, ${status}`);
     button.addEventListener("click", () => goToQuestion(questionIndex));
     fragment.append(button);
   });
@@ -372,17 +417,20 @@ function renderQuestionGrid() {
 }
 
 function renderUnansweredList() {
-  const unanswered = state.questions.filter((question) => !Object.hasOwn(state.answers, question.id));
-  elements.unansweredPanel.hidden = Boolean(state.finishedAt) || unanswered.length === 0;
-  elements.unansweredCount.textContent = String(unanswered.length);
+  const unansweredCount = state.questions.reduce((count, question) =>
+    count + (Object.hasOwn(state.answers, question.id) ? 0 : 1), 0);
+  elements.unansweredPanel.hidden = Boolean(state.finishedAt) || unansweredCount === 0;
+  elements.unansweredCount.textContent = String(unansweredCount);
   const fragment = document.createDocumentFragment();
-  unanswered.forEach((question) => {
+  state.questions.forEach((question, questionIndex) => {
+    if (Object.hasOwn(state.answers, question.id)) return;
+
     const button = document.createElement("button");
     button.className = "unanswered-link";
     button.type = "button";
-    button.textContent = String(question.id);
-    button.setAttribute("aria-label", `Buka soal ${question.id} yang belum dijawab`);
-    button.addEventListener("click", () => goToQuestion(question.id - 1));
+    button.textContent = String(questionIndex + 1);
+    button.setAttribute("aria-label", `Buka soal ${questionIndex + 1} yang belum dijawab`);
+    button.addEventListener("click", () => goToQuestion(questionIndex));
     fragment.append(button);
   });
   elements.unansweredList.replaceChildren(fragment);
@@ -482,19 +530,15 @@ function resetSession() {
   renderHome();
 }
 
-async function initialize() {
+function initialize() {
   try {
-    const response = await fetch("./questions.json");
-    if (!response.ok) {
-      throw new Error(`questions.json tidak dapat dimuat (HTTP ${response.status}).`);
-    }
-
-    const questionBank = await response.json();
+    const questionBank = window.QUESTION_BANK;
     if (!validQuestionBank(questionBank)) {
-      throw new Error("Format questions.json tidak sesuai: setiap soal harus memiliki empat pilihan.");
+      throw new Error("Format questions.js tidak sesuai: setiap soal harus memiliki empat pilihan.");
     }
 
-    state.questions = questionBank;
+    state.questionBank = questionBank;
+    state.questions = [...questionBank];
     restoreState();
     renderHome();
   } catch (error) {
@@ -505,7 +549,12 @@ async function initialize() {
 }
 
 elements.startButton.addEventListener("click", () => {
-  if (!state.startedAt) state.startedAt = Date.now();
+  if (!state.startedAt) {
+    state.questions = shuffleQuestions();
+    state.currentQuestion = 0;
+    state.navigatorPage = 0;
+    state.startedAt = Date.now();
+  }
   saveState();
   if (state.finishedAt) renderResult();
   else renderQuiz();
