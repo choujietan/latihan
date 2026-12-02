@@ -850,53 +850,59 @@ h2 {
 }
 
 .motivation-toast {
-  position: relative;
+  position: fixed;
+  z-index: 20;
+  right: 20px;
+  bottom: 20px;
   overflow: hidden;
-  width: 100%;
-  padding: 13px 32px 13px 14px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 15px 40px 15px 16px;
   border: 1px solid #e2e7ef;
   border-radius: 13px;
   color: #536176;
   background: var(--surface);
   box-shadow: 0 8px 26px rgba(30, 52, 89, 0.09);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
 .motivation-toast p {
-  min-width: 0;
   margin: 0;
 }
 
-.motivation-toast p.is-entering {
-  animation: motivation-enter 800ms ease-out both;
+.motivation-toast.is-entering {
+  animation: motivation-pop-in 240ms ease-out both;
 }
 
-.motivation-toast p.is-exiting {
-  animation: motivation-exit 800ms ease-in both;
+.motivation-toast.is-exiting {
+  animation: motivation-pop-out 240ms ease-in both;
 }
 
-@keyframes motivation-enter {
+@keyframes motivation-pop-in {
   from {
-    transform: translateX(110%);
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
   }
   to {
-    transform: translateX(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
-@keyframes motivation-exit {
+@keyframes motivation-pop-out {
   from {
-    transform: translateX(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
   to {
-    transform: translateX(-110%);
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .motivation-toast p.is-entering,
-  .motivation-toast p.is-exiting {
+  .motivation-toast.is-entering,
+  .motivation-toast.is-exiting {
     animation-duration: 1ms;
   }
 }

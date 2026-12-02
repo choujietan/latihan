@@ -3,7 +3,7 @@ const LETTERS = ["A", "B", "C", "D"];
 const NAVIGATOR_PAGE_SIZE = 60;
 const MOTIVATION_INTERVAL_MS = 5 * 60 * 1000;
 const MOTIVATION_HOLD_MS = 60 * 1000;
-const MOTIVATION_EXIT_MS = 800;
+const MOTIVATION_EXIT_MS = 240;
 const MOTIVATION_MESSAGES = [
   "DesyKUU sayang, sudah sampai sini. Lanjut satu soal lagi dan tetap tenang",
   "Istriku, tetap fokus. Usaha kecil yang konsisten juga berarti",
@@ -229,21 +229,21 @@ function updateTimer() {
 
 function hideMotivation() {
   window.clearTimeout(state.motivationTimeout);
-  elements.motivationMessage.classList.remove("is-entering", "is-exiting");
+  elements.motivationToast.classList.remove("is-entering", "is-exiting");
   elements.motivationToast.hidden = true;
 }
 
 function showMotivation(messageIndex) {
   const message = MOTIVATION_MESSAGES[messageIndex % MOTIVATION_MESSAGES.length];
   elements.motivationMessage.textContent = message;
-  elements.motivationMessage.classList.remove("is-entering", "is-exiting");
+  elements.motivationToast.classList.remove("is-entering", "is-exiting");
   elements.motivationToast.hidden = false;
   window.clearTimeout(state.motivationTimeout);
-  void elements.motivationMessage.offsetWidth;
-  elements.motivationMessage.classList.add("is-entering");
+  void elements.motivationToast.offsetWidth;
+  elements.motivationToast.classList.add("is-entering");
   state.motivationTimeout = window.setTimeout(() => {
-    elements.motivationMessage.classList.remove("is-entering");
-    elements.motivationMessage.classList.add("is-exiting");
+    elements.motivationToast.classList.remove("is-entering");
+    elements.motivationToast.classList.add("is-exiting");
     state.motivationTimeout = window.setTimeout(hideMotivation, MOTIVATION_EXIT_MS);
   }, MOTIVATION_HOLD_MS);
 }
